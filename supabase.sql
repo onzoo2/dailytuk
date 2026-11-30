@@ -42,7 +42,7 @@ $$;
 create or replace function public._today() returns date
 language sql stable as $$ select (now() at time zone 'Asia/Seoul')::date $$;
 
--- w주차 인증 마감: 그 주가 끝난 다음 일요일 낮 12시(한국 시간)
+-- w주차 인증 마감: 그 주가 끝난 다음 날 낮 12시(한국 시간). 한 주는 시즌 시작일부터 7일 단위
 create or replace function public._deadline(p_start date, p_week int) returns timestamptz
 language sql immutable as $$
   select ((p_start + p_week * 7)::timestamp + interval '12 hours') at time zone 'Asia/Seoul'
@@ -383,7 +383,7 @@ begin
   if not found then raise exception '챌린지 기간 밖의 날짜예요. 발행일을 다시 골라 주세요.'; end if;
   v_week := (p_on - s.starts_on) / 7 + 1;
   if not p_admin and now() >= _deadline(s.starts_on, v_week) then
-    raise exception '그 주의 인증은 마감됐어요(일요일 낮 12시). 빠진 인증은 운영자에게 알려 주세요.';
+    raise exception '그 주의 인증은 마감됐어요(그 주가 끝난 다음 날 낮 12시). 빠진 인증은 운영자에게 알려 주세요.';
   end if;
 
   select * into e from enrollments where participant_id = v_owner and season_id = s.id;
@@ -812,9 +812,8 @@ language plpgsql security definer set search_path = public, extensions as $$
 begin
   perform _admin(p_token);
   if p_number is null or p_starts_on is null or p_ends_on is null then raise exception '번호, 시작일, 종료일을 모두 채워 주세요.'; end if;
-  if extract(dow from p_starts_on) <> 0 then raise exception '시작일은 일요일이어야 해요. (주간 기준이 일~토예요)'; end if;
   if p_ends_on < p_starts_on or (p_ends_on - p_starts_on + 1) % 7 <> 0 then
-    raise exception '종료일은 토요일이어야 해요. (기간이 7일 단위로 떨어져야 해요)';
+    raise exception '기간은 7일 단위로 떨어져야 해요. (예: 4주면 시작일부터 28일째 되는 날이 종료일이에요)';
   end if;
   if exists (select 1 from seasons where number = p_number) then raise exception '이미 있는 시즌 번호예요.'; end if;
   if exists (select 1 from seasons where p_starts_on <= ends_on and p_ends_on >= starts_on) then
@@ -913,7 +912,7 @@ begin
     raise exception '주차를 다시 확인해 주세요.';
   end if;
   if now() < _deadline(s.starts_on, p_week_no) then
-    raise exception '아직 마감 전이에요. 일요일 낮 12시 이후에 확정할 수 있어요.';
+    raise exception '아직 마감 전이에요. 그 주가 끝난 다음 날 낮 12시 이후에 확정할 수 있어요.';
   end if;
   if exists (select 1 from weekly_settlements where season_id = p_season_id and week_no = p_week_no) then
     raise exception '이미 확정된 주예요. 다시 계산하려면 먼저 확정을 풀어 주세요.';

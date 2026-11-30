@@ -386,14 +386,19 @@ function demoRpc(name, a){
 }
 
 /* ───────── 계산 ───────── */
+var DOWN = ['일','월','화','수','목','금','토'];
+function wk(se){                                   // 한 주 = 시즌 시작일부터 7일, 마감 = 그 주가 끝난 다음 날(=시작 요일) 낮 12시
+  var d = se && se.starts_on ? new Date(dnum(se.starts_on) * 864e5).getUTCDay() : 0;
+  return { s: DOWN[d], e: DOWN[(d + 6) % 7] };
+}
 function ctx(){
   var se = S && S.season; if (!se) return null;
   var s = dnum(se.starts_on), e = dnum(se.ends_on), t = dnum(S.today), weeks = Math.round((e - s + 1) / 7);
   var idx = t - s, phase = idx < 0 ? 'before' : (t > e ? 'after' : 'during');
   var cur = phase === 'during' ? Math.floor(idx / 7) + 1 : (phase === 'before' ? 1 : weeks);
   var now = S.now_ms + (Date.now() - S._at);
-  function deadline(w){ return (s + w * 7) * 864e5 + 3 * 3600e3; }            // 일요일 12:00 KST
-  function weekEnd(w){ return (s + w * 7) * 864e5 - 9 * 3600e3; }             // 토요일 24:00 KST
+  function deadline(w){ return (s + w * 7) * 864e5 + 3 * 3600e3; }            // 그 주가 끝난 다음 날 12:00 KST
+  function weekEnd(w){ return (s + w * 7) * 864e5 - 9 * 3600e3; }             // 그 주의 마지막 날 24:00 KST
   function open(w){ return w >= 1 && w <= weeks && t >= s + (w - 1) * 7 && now < deadline(w); }
   var minOpen = null;
   for (var w = 1; w <= weeks; w++) if (open(w)){ minOpen = w; break; }
@@ -779,15 +784,15 @@ async function fn(path, body){
 
 /* ───────── 화면: 서비스 가이드 ───────── */
 function guideView(){
-  var c = ctx(), dep = c ? c.se.weekly_deposit : 30000, weeks = c ? c.weeks : 4;
+  var c = ctx(), dep = c ? c.se.weekly_deposit : 30000, weeks = c ? c.weeks : 4, W = wk(c && c.se);
   function sec(id, title, body, open){ return '<div class="panel"><details id="g-' + id + '"' + (open ? ' open' : '') + '><summary>' + title + '</summary><div class="guide">' + body + '</div></details></div>'; }
   var per = ''; for (var g = 1; g <= 5; g++) per += '<tr><td>주 ' + g + '회</td><td class="num">' + won(dep / g) + '</td></tr>';
   var lv = LEVELS.map(function(l, i){ return '<tr><td>' + l.n + '</td><td class="num">' + (i ? '누적 ' + l.at + '개' : '시작') + '</td></tr>'; }).join('');
   return '<button class="link" data-act="home" style="margin-bottom:8px">← 보드로</button>' +
     sec('how', '참여 방법', '<ol><li>이름과 PIN 4자리로 가입해요.</li><li>내 캐릭터, 목표 콘텐츠 유형, 주간 목표(1~5회)를 정해요. 시즌이 시작되면 바꿀 수 없어요.</li>' +
       '<li>콘텐츠를 발행한 뒤 링크를 붙여넣고 인증해요. 유형은 링크를 보고 자동으로 분류돼요.</li></ol>', true) +
-    sec('week', '주간 기준', '<p>한 주는 <b>일요일 00:00부터 토요일 23:59까지</b>(한국 시간)예요.</p>' +
-      '<p>주차는 인증한 날이 아니라 <b>발행일</b>로 정해져요. 지난주에 발행한 콘텐츠는 <b>일요일 낮 12시</b>까지 인증할 수 있고, 그 뒤에는 운영자에게 알려 주세요.</p>' +
+    sec('week', '주간 기준', '<p>한 주는 <b>' + W.s + '요일 00:00부터 ' + W.e + '요일 23:59까지</b>(한국 시간)예요.</p>' +
+      '<p>주차는 인증한 날이 아니라 <b>발행일</b>로 정해져요. 지난주에 발행한 콘텐츠는 <b>' + W.s + '요일 낮 12시</b>까지 인증할 수 있고, 그 뒤에는 운영자에게 알려 주세요.</p>' +
       '<p>그 주에 목표 유형의 콘텐츠를 주간 목표만큼 인증하면 달성이에요. 넘치게 발행한 만큼은 다음 주로 넘어가지 않아요.</p>') +
     sec('money', '보증금과 리워드', '<p>보증금은 <b>' + won(dep * weeks) + '</b>이에요. (주 ' + won(dep) + ' × ' + weeks + '주)</p>' +
       '<table><tr><th>주간 목표</th><th>콘텐츠 1개당 보증금</th></tr>' + per + '</table>' +
@@ -801,8 +806,8 @@ function guideView(){
     sec('faq', '자주 묻는 질문',
       '<p><b>하루에 여러 개 발행해도 되나요?</b><br>네, 각각 인증하면 모두 인정돼요.</p>' +
       '<p><b>목표 유형이 아닌 콘텐츠를 올리면요?</b><br>발행 기록과 레벨에는 들어가지만, 주간 달성과 정산에는 들어가지 않아요.</p>' +
-      '<p><b>유형이 잘못 분류됐어요.</b><br>"내 기록"에서 해당 콘텐츠의 "수정"을 눌러 고칠 수 있어요. 그 주 마감(일요일 낮 12시) 전까지 가능해요.</p>' +
-      '<p><b>인증을 깜빡했어요.</b><br>발행일을 그날로 고르면 다음 일요일 낮 12시까지 인증할 수 있어요. 그 뒤에는 운영자에게 알려 주세요.</p>' +
+      '<p><b>유형이 잘못 분류됐어요.</b><br>"내 기록"에서 해당 콘텐츠의 "수정"을 눌러 고칠 수 있어요. 그 주 마감(' + W.s + '요일 낮 12시) 전까지 가능해요.</p>' +
+      '<p><b>인증을 깜빡했어요.</b><br>발행일을 그날로 고르면 다음 ' + W.s + '요일 낮 12시까지 인증할 수 있어요. 그 뒤에는 운영자에게 알려 주세요.</p>' +
       '<p><b>같은 링크를 두 번 인증할 수 있나요?</b><br>아니요. 같은 링크는 한 번만 인정되고, 다른 참가자가 인증한 링크도 쓸 수 없어요.</p>' +
       '<p><b>PIN을 잊었어요.</b><br>운영자에게 초기화를 요청해 주세요. 다음 로그인 때 새 PIN을 정하게 돼요.</p>' +
       '<p><b>목표를 바꾸고 싶어요.</b><br>시즌 시작 전에는 직접 바꿀 수 있고, 시작한 뒤에는 운영자에게 알려 주세요.</p>') +
@@ -829,8 +834,8 @@ function adminView(){
       return '<option value="' + s.id + '"' + (se && se.id === s.id ? ' selected' : '') + '>' + s.number + '기 (' + md(s.starts_on) + '~' + md(s.ends_on) + ')</option>'; }).join('') + '</select>' +
     '<details id="newseason" style="margin-top:12px"><summary style="font-size:14px">새 시즌 만들기</summary>' +
     '<div class="row2"><input class="field" id="snum" data-keep type="number" inputmode="numeric" placeholder="번호 (예: 3)"></div>' +
-    '<div class="row2"><input class="field" id="sstart" data-keep type="date" aria-label="시작일(일요일)"><input class="field" id="send" data-keep type="date" aria-label="종료일(토요일)"></div>' +
-    '<p class="hint">시작일은 일요일, 종료일은 토요일로 골라 주세요.</p><button class="btn ghost sm" data-act="a-season">시즌 만들기</button></details>' + seasonDelete(se) + '</div>';
+    '<div class="row2"><input class="field" id="sstart" data-keep type="date" aria-label="시작일"><input class="field" id="send" data-keep type="date" aria-label="종료일"></div>' +
+    '<p class="hint">시작 요일은 자유예요. 한 주는 시작일부터 7일 단위라서, 종료일은 시작일부터 7의 배수일째 되는 날로 골라 주세요. (4주 = 28일)</p><button class="btn ghost sm" data-act="a-season">시즌 만들기</button></details>' + seasonDelete(se) + '</div>';
   if (!se) return h;
 
   h += '<div class="panel"><h2>주간 정산<button class="link" data-act="a-csv">환급액 CSV</button></h2>' + A.weeks.map(function(w){
@@ -845,7 +850,7 @@ function adminView(){
         : (w.pool ? '달성자 없음 · 운영비로 귀속' : '달성자 없음')) + (w.pool === 0 && w.lines.length ? ' · 전원 달성' : '') + '</p>';
     if (w.final) b += '<button class="btn ghost sm" data-act="a-unfinal" data-w="' + w.week + '" data-confirm="한 번 더 누르면 확정이 풀리고 송금 체크가 지워져요">확정 해제</button>';
     else if (w.closed) b += '<button class="btn sm" data-act="a-final" data-w="' + w.week + '">이 내용으로 확정</button>';
-    else b += '<p class="hint">일요일 낮 12시 마감 뒤에 확정할 수 있어요. 지금 값은 현재 기준이에요.</p>';
+    else b += '<p class="hint">' + wk(se).s + '요일 낮 12시 마감 뒤에 확정할 수 있어요. 지금 값은 현재 기준이에요.</p>';
     return b + '</div>';
   }).join('') + '</div>';
 
