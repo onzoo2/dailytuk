@@ -809,6 +809,17 @@ function guideView(){
     '<p class="hint" style="text-align:center"><a href="privacy.html">개인정보 처리방침</a></p>';
 }
 
+/* 시즌 삭제 (운영자) */
+function seasonDelete(se){
+  if (!se) return '';
+  var h = '<details id="delseason" style="margin-top:10px"><summary style="font-size:14px">' + se.number + '기 삭제</summary>';
+  if (se.settled > 0) return h + '<p class="hint">정산이 확정된 주가 ' + se.settled + '개 있어서 지울 수 없어요. 아래 "주간 정산"에서 확정을 먼저 풀어 주세요.</p></details>';
+  return h + '<p class="hint" style="margin-top:8px">' + se.number + '기를 지우면 참가 기록 ' + se.enrolled + '명, 인증 ' + se.posts + '개, 다음 시즌 응답이 함께 지워져요. 지워진 인증은 참가자의 누적 발행과 레벨에서도 빠져요. 참가자 계정과 캐릭터는 그대로 남고, 지운 뒤에는 되돌릴 수 없어요.</p>' +
+    '<p class="label">삭제하려면 시즌 번호 ' + se.number + '을(를) 입력해 주세요</p>' +
+    '<input class="field" id="sdelnum" data-keep type="number" inputmode="numeric" aria-label="삭제할 시즌 번호" autocomplete="off">' +
+    '<button class="btn ghost sm" data-act="a-season-del" data-confirm="한 번 더 누르면 삭제돼요">' + se.number + '기 삭제하기</button></details>';
+}
+
 /* ───────── 화면: 운영자 ───────── */
 function adminView(){
   var back = '<button class="link" data-act="home" style="margin-bottom:8px">← 보드로</button>', A = ui.AD;
@@ -819,7 +830,7 @@ function adminView(){
     '<details id="newseason" style="margin-top:12px"><summary style="font-size:14px">새 시즌 만들기</summary>' +
     '<div class="row2"><input class="field" id="snum" data-keep type="number" inputmode="numeric" placeholder="번호 (예: 3)"></div>' +
     '<div class="row2"><input class="field" id="sstart" data-keep type="date" aria-label="시작일(일요일)"><input class="field" id="send" data-keep type="date" aria-label="종료일(토요일)"></div>' +
-    '<p class="hint">시작일은 일요일, 종료일은 토요일로 골라 주세요.</p><button class="btn ghost sm" data-act="a-season">시즌 만들기</button></details></div>';
+    '<p class="hint">시작일은 일요일, 종료일은 토요일로 골라 주세요.</p><button class="btn ghost sm" data-act="a-season">시즌 만들기</button></details>' + seasonDelete(se) + '</div>';
   if (!se) return h;
 
   h += '<div class="panel"><h2>주간 정산<button class="link" data-act="a-csv">환급액 CSV</button></h2>' + A.weeks.map(function(w){
@@ -1062,6 +1073,11 @@ document.addEventListener('click', function(ev){
   });
 
   /* 운영자 */
+  else if (a === 'a-season-del') run(async function(){
+    var se = ui.AD.season, n = Number(val('sdelnum'));
+    await rpc('admin_delete_season', { p_token:token, p_season_id:se.id, p_confirm_number:n || null });
+    ui.aSeason = null; toast(se.number + '기를 삭제했어요.');
+  });
   else if (a === 'a-season') run(async function(){
     await rpc('admin_create_season', { p_token:token, p_number:Number(val('snum')) || null, p_starts_on:val('sstart') || null, p_ends_on:val('send') || null });
     toast('시즌을 만들었어요.');
