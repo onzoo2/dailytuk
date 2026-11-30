@@ -98,6 +98,8 @@
   th{font-weight:500;color:var(--muted);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
   td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
   th:first-child,td:first-child{text-align:left}
+  .gpanel h3{font-size:14px;margin:0 0 6px}
+  .gtable{margin:0 0 6px}
   tr:last-child td{border-bottom:0}
   .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:14px}
   .total b{font-size:20px;font-weight:800}
@@ -487,7 +489,22 @@ function typeIcon(t){ return '<svg class="ti" viewBox="0 0 24 24" fill="none" st
 function typeOptions(sel){ return TYPE_KEYS.map(function(k){ return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + TYPES[k] + '</option>'; }).join(''); }
 function typeChips(map, act){ return '<div class="chips">' + TYPE_KEYS.map(function(k){
   return '<button class="chip" data-act="' + act + '" data-k="' + k + '" aria-pressed="' + !!map[k] + '">' + TYPES[k] + '</button>'; }).join('') + '</div>'; }
-function goalChips(g, act){ var h = '<div class="chips goal">'; for (var i = 1; i <= 5; i++) h += '<button class="chip" data-act="' + act + '" data-g="' + i + '" aria-pressed="' + (i === g) + '">' + i + '회</button>'; return h + '</div>'; }
+function goalList(se){ return se && se.group_rewards ? [1, 3, 5] : [1, 2, 3, 4, 5]; }
+function groupStats(rows){
+  var m = {};
+  rows.forEach(function(r){
+    var g = m[r.p.goal] || (m[r.p.goal] = { goal:r.p.goal, members:0, achievers:0, pool:0 });
+    g.members++; if (r.ok) g.achievers++; g.pool += r.deduction;
+  });
+  return Object.keys(m).map(function(k){ var g = m[k]; g.reward = g.achievers ? Math.floor(g.pool / g.achievers) : 0; return g; }).sort(function(a, b){ return a.goal - b.goal; });
+}
+function groupTable(gs, final){
+  if (!gs.length) return '';
+  return '<table class="gtable"><tr><th>그룹</th><th>참가</th><th>달성</th><th>상금 풀</th><th>1인 리워드</th></tr>' + gs.map(function(g){
+    return '<tr><td>주 ' + g.goal + '회</td><td class="num">' + g.members + '명</td><td class="num">' + g.achievers + '명</td><td class="num">' + won(g.pool) + '</td><td class="num">' +
+      (g.achievers ? won(g.reward) : (g.pool ? '운영비' : '—')) + '</td></tr>'; }).join('') + '</table>';
+}
+function goalChips(g, act, list){ var h = '<div class="chips goal">'; (list || [1, 2, 3, 4, 5]).forEach(function(i){ h += '<button class="chip" data-act="' + act + '" data-g="' + i + '" aria-pressed="' + (i === g) + '">' + i + '회</button>'; }); return h + '</div>'; }
 
 /* ───────── 화면: 홈 ───────── */
 function homeView(){
@@ -523,13 +540,14 @@ function enrollPanel(c){
   if (!ui.picked){
     var prev = S.me.prev; ui.types = {}; ui.goal = 3;
     if (prev){ (prev.types || []).forEach(function(k){ ui.types[k] = true; }); ui.goal = prev.goal || 3; }
+    if (goalList(c.se).indexOf(ui.goal) < 0) ui.goal = 3;
     ui.picked = true; ui.prevChannel = prev && prev.channel || ''; ui.av = avOf(S.me);
   }
   return '<div class="panel"><h2>' + c.se.number + '기 목표 정하기' + (ui.editEnroll ? '<button class="link" data-act="e-cancel">취소</button>' : '') + '</h2>' +
     '<p class="label" style="margin-top:0">내 캐릭터 고르기</p>' + picker() +
     '<p class="label">어떤 콘텐츠로 도전할까요? (여러 개 가능)</p>' + typeChips(ui.types, 'e-type') +
-    '<p class="label">일주일에 몇 번 발행할까요?</p>' + goalChips(ui.goal, 'e-goal') +
-    '<p class="hint">1개당 보증금 ' + won(c.per(ui.goal)) + ' · 주간 ' + won(c.se.weekly_deposit) + '</p>' +
+    '<p class="label">일주일에 몇 번 발행할까요?</p>' + goalChips(ui.goal, 'e-goal', goalList(c.se)) +
+    '<p class="hint">1개당 보증금 ' + won(c.per(ui.goal)) + ' · 주간 ' + won(c.se.weekly_deposit) + (c.se.group_rewards ? ' · 같은 횟수를 고른 분들끼리 상금을 나눠요' : '') + '</p>' +
     '<p class="label">대표 채널 주소 (선택)</p><input class="field" id="ech" data-keep type="url" inputmode="url" placeholder="https://" value="' + esc(ui.prevChannel || '') + '">' +
     '<button class="btn" data-act="e-save">이 목표로 참가하기</button>' +
     '<p class="hint">시즌이 시작되면 바꿀 수 없어요. 목표 유형이 아닌 발행도 기록에는 남아요.</p></div>';
@@ -637,7 +655,11 @@ function board(c){
     '<div class="stat s1"><small>' + (fin ? '미달성' : '진행 중') + '</small><b class="num">' + (started ? rows.length - ach : rows.length) + '명</b></div>' +
     '<div class="stat s2"><small>이번 주 전체 발행</small><b class="num">' + total + '개</b></div>' +
     '<div class="stat s3"><small>' + (fin ? '상금 풀 (확정)' : '예상 상금 풀') + '</small><b class="num">' + (started ? won(pool) : '—') + '</b>' +
-      (fin ? '<small>' + (fin.achievers ? '달성 ' + fin.achievers + '명 · 1인 ' + won(fin.reward) : '달성자 없음') + '</small>' : (started ? '<small>지금 마감한다면</small>' : '')) + '</div></div>';
+      (c.se.group_rewards ? (started ? '<small>그룹별로 따로 나눠요</small>' : '') :
+        fin ? '<small>' + (fin.achievers ? '달성 ' + fin.achievers + '명 · 1인 ' + won(fin.reward) : '달성자 없음') + '</small>' : (started ? '<small>지금 마감한다면</small>' : '')) + '</div></div>';
+  if (c.se.group_rewards && started && rows.length)
+    h += '<div class="panel gpanel"><h3>그룹별 상금' + (fin ? ' (확정)' : '') + '</h3>' + groupTable(fin && fin.groups && fin.groups.length ? fin.groups : groupStats(rows)) +
+      '<p class="hint">같은 목표 횟수를 고른 분들끼리 차감액을 모아, 100% 달성한 분들이 똑같이 나눠요.' + (fin ? '' : ' 지금 마감한다면 이렇게 돼요.') + '</p></div>';
   if (!rows.length) return h + '<p class="empty">첫 번째 참가자가 되어 주세요.</p>';
   h += rows.map(function(r){
     var p = r.p, lv = levelOf(p.total), segs = '', mine = S.me && S.me.id === p.id;
@@ -786,10 +808,10 @@ async function fn(path, body){
 function guideView(){
   var c = ctx(), dep = c ? c.se.weekly_deposit : 30000, weeks = c ? c.weeks : 4, W = wk(c && c.se);
   function sec(id, title, body, open){ return '<div class="panel"><details id="g-' + id + '"' + (open ? ' open' : '') + '><summary>' + title + '</summary><div class="guide">' + body + '</div></details></div>'; }
-  var per = ''; for (var g = 1; g <= 5; g++) per += '<tr><td>주 ' + g + '회</td><td class="num">' + won(dep / g) + '</td></tr>';
+  var grp = !!(c && c.se.group_rewards), per = ''; goalList(c && c.se).forEach(function(g){ per += '<tr><td>주 ' + g + '회</td><td class="num">' + won(dep / g) + '</td></tr>'; });
   var lv = LEVELS.map(function(l, i){ return '<tr><td>' + l.n + '</td><td class="num">' + (i ? '누적 ' + l.at + '개' : '시작') + '</td></tr>'; }).join('');
   return '<button class="link" data-act="home" style="margin-bottom:8px">← 보드로</button>' +
-    sec('how', '참여 방법', '<ol><li>이름과 PIN 4자리로 가입해요.</li><li>내 캐릭터, 목표 콘텐츠 유형, 주간 목표(1~5회)를 정해요. 시즌이 시작되면 바꿀 수 없어요.</li>' +
+    sec('how', '참여 방법', '<ol><li>이름과 PIN 4자리로 가입해요.</li><li>내 캐릭터, 목표 콘텐츠 유형, 주간 목표(' + (grp ? '주 1회, 3회, 5회 중 하나' : '1~5회') + ')를 정해요. 시즌이 시작되면 바꿀 수 없어요.</li>' +
       '<li>콘텐츠를 발행한 뒤 링크를 붙여넣고 인증해요. 유형은 링크를 보고 자동으로 분류돼요.</li></ol>', true) +
     sec('week', '주간 기준', '<p>한 주는 <b>' + W.s + '요일 00:00부터 ' + W.e + '요일 23:59까지</b>(한국 시간)예요.</p>' +
       '<p>주차는 인증한 날이 아니라 <b>발행일</b>로 정해져요. 지난주에 발행한 콘텐츠는 <b>' + W.s + '요일 낮 12시</b>까지 인증할 수 있고, 그 뒤에는 운영자에게 알려 주세요.</p>' +
@@ -797,7 +819,9 @@ function guideView(){
     sec('money', '보증금과 리워드', '<p>보증금은 <b>' + won(dep * weeks) + '</b>이에요. (주 ' + won(dep) + ' × ' + weeks + '주)</p>' +
       '<table><tr><th>주간 목표</th><th>콘텐츠 1개당 보증금</th></tr>' + per + '</table>' +
       '<p><b>차감</b> · 그 주에 못 채운 개수 × 1개당 보증금이 차감돼요. 차감된 금액은 그 주의 상금 풀에 모여요.</p>' +
-      '<p><b>리워드</b> · 상금 풀을 그 주 달성자 수로 똑같이 나눠요. 1원 미만은 버리고, 달성자가 없는 주의 상금 풀과 자투리는 운영비로 쓰여요. 리워드는 매주 계좌로 송금돼요.</p>' +
+      (grp ? '<p><b>리워드</b> · 주 1회, 3회, 5회 그룹별로 상금 풀이 따로 만들어져요. 같은 그룹에서 차감된 금액을 그 주 100% 달성한 같은 그룹 분들이 똑같이 나눠요. 1원 미만은 버리고, 달성자가 없는 그룹의 상금 풀과 자투리는 운영비로 쓰여요. 리워드는 매주 계좌로 송금돼요.</p>' +
+        '<p>주 1회 그룹은 한 번 놓칠 때 ' + won(dep) + ', 5회 그룹은 한 번 놓칠 때 ' + won(dep / 5) + '이 차감되니, 그룹마다 상금 크기가 달라요.</p>' :
+        '<p><b>리워드</b> · 상금 풀을 그 주 달성자 수로 똑같이 나눠요. 1원 미만은 버리고, 달성자가 없는 주의 상금 풀과 자투리는 운영비로 쓰여요. 리워드는 매주 계좌로 송금돼요.</p>') +
       '<p><b>환급</b> · ' + won(dep * weeks) + '에서 ' + weeks + '주 차감 합계를 뺀 금액을 시즌이 끝난 뒤 한 번에 돌려드려요.</p>' +
       '<p>내 차감액과 환급 예정액은 홈의 "내 정산"에서 볼 수 있어요. 다른 사람의 금액은 보이지 않아요.</p>') +
     sec('level', '레벨 기준', '<p>레벨은 <b>누적 발행 수</b>로 올라요. 목표 유형이 아닌 발행도 모두 세요.</p><table><tr><th>레벨</th><th>기준</th></tr>' + lv + '</table>') +
@@ -846,7 +870,8 @@ function adminView(){
       return '<tr><td>' + esc(l.name) + (l.ok ? ' ✓' : '') + '</td><td class="num">' + l.count + '/' + l.goal + '</td><td class="num">' + (l.deduction ? won(l.deduction) : '0원') + '</td><td class="num">' +
         (l.reward ? won(l.reward) : '—') + '</td>' + (w.final ? '<td>' + (l.reward ? '<input type="checkbox" data-act="a-paid" data-w="' + w.week + '" data-e="' + l.eid + '"' + (l.paid ? ' checked' : '') + ' aria-label="송금 완료">' : '') + '</td>' : '') + '</tr>';
     }).join('') + '</table>';
-    b += '<p class="hint num">상금 풀 ' + won(w.pool) + ' · ' + (w.achievers ? '달성 ' + w.achievers + '명 · 1인당 ' + won(w.reward) + (w.pool - w.reward * w.achievers ? ' (자투리 ' + won(w.pool - w.reward * w.achievers) + '은 운영비)' : '')
+    if (w.grouped) b += groupTable(w.groups) + '<p class="hint num">전체 차감 ' + won(w.pool) + ' · 그룹별로 나눈 뒤 1원 단위 자투리는 운영비예요.' + (w.groups.some(function(g){ return !g.achievers && g.pool; }) ? ' 달성자가 없는 그룹의 풀은 운영비로 귀속돼요.' : '') + '</p>';
+    else b += '<p class="hint num">상금 풀 ' + won(w.pool) + ' · ' + (w.achievers ? '달성 ' + w.achievers + '명 · 1인당 ' + won(w.reward) + (w.pool - w.reward * w.achievers ? ' (자투리 ' + won(w.pool - w.reward * w.achievers) + '은 운영비)' : '')
         : (w.pool ? '달성자 없음 · 운영비로 귀속' : '달성자 없음')) + (w.pool === 0 && w.lines.length ? ' · 전원 달성' : '') + '</p>';
     if (w.final) b += '<button class="btn ghost sm" data-act="a-unfinal" data-w="' + w.week + '" data-confirm="한 번 더 누르면 확정이 풀리고 송금 체크가 지워져요">확정 해제</button>';
     else if (w.closed) b += '<button class="btn sm" data-act="a-final" data-w="' + w.week + '">이 내용으로 확정</button>';
@@ -889,7 +914,7 @@ function adminView(){
       '<button class="link" data-act="profile" data-id="' + esc(p.id) + '">기록 수정·삭제</button>' +
       '<button class="link" data-act="a-pin" data-id="' + esc(p.id) + '" data-confirm="한 번 더 누르면 PIN이 초기화돼요">PIN 초기화</button>' +
       '<button class="link" data-act="a-remove" data-id="' + esc(p.id) + '" data-confirm="한 번 더 누르면 기록까지 삭제돼요">삭제</button></div>';
-    if (o === 'enroll') b += '<p class="label">목표 유형</p>' + typeChips(ui.aTypes, 'a-type') + '<p class="label">주간 목표</p>' + goalChips(ui.aGoal, 'a-goal') +
+    if (o === 'enroll') b += '<p class="label">목표 유형</p>' + typeChips(ui.aTypes, 'a-type') + '<p class="label">주간 목표</p>' + goalChips(ui.aGoal, 'a-goal', goalList(se)) +
       '<input class="field" id="ach" data-keep type="url" placeholder="대표 채널 주소 (선택)" style="margin-top:8px" value="' + esc(p.e && p.e.channel || '') + '">' +
       '<button class="btn sm" data-act="a-enroll" data-id="' + esc(p.id) + '">저장</button>';
     if (o === 'post') b += '<input class="field" id="aurl" data-keep type="url" placeholder="콘텐츠 링크" style="margin-top:8px">' +
