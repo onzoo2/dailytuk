@@ -359,6 +359,58 @@
     .mobilebar button.active{color:var(--orange)}
   }
   @media (max-width:380px){ .main{padding-left:12px;padding-right:12px} .stat-num{font-size:20px} .dhero-art{display:none} }
+
+  /* ── 카드·캐릭터를 새 디자인에 맞게 정리 ── */
+  .rnote{font-size:11px;color:#97867a;line-height:1.6;margin-top:8px;font-weight:500}
+  .rnote b{color:#d94c1d}
+  .stats{grid-template-columns:repeat(4,1fr);gap:10px}
+  .stat,.stat.s0,.stat.s1,.stat.s2{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--ink)}
+  .stat.s3{background:#fff4ec;border:1px solid #fbe0cd;border-radius:16px;padding:14px 16px}
+  .stat.s0 small,.stat.s1 small,.stat.s2 small,.stat.s3 small{color:var(--sub);font-size:11px;font-weight:700}
+  .stat.s0 b,.stat.s1 b,.stat.s2 b,.stat.s3 b{font-size:20px;font-weight:900;letter-spacing:-.5px;margin-top:6px}
+  .stat.s3 b{color:#d94c1d}
+  .stat.s3 small + b + small{margin-top:4px;font-size:11px;color:#a46f53;font-weight:600}
+  .banner{background:#e9f5ee;color:#2f8b62;border-radius:16px;font-size:15px}
+  .tab{border-radius:12px}
+  .tab[aria-selected="true"]{background:#222;border-color:#222}
+  /* 참가자 카드: 흰 카드 + 캐릭터 타일 */
+  .prow{--pc:#FFA630;position:relative;overflow:visible;display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-areas:"av r1 cnt" "av r2 cnt" "av segs segs";
+    column-gap:14px;row-gap:2px;align-items:center;min-height:0;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:18px;text-align:left}
+  .prow:hover{border-color:#e4d8cd}
+  .prow.me{border:1.5px solid var(--orange);box-shadow:0 0 0 4px #ff5b2114}
+  .prow .av{position:static;grid-area:av;width:64px;height:64px;padding:6px;border-radius:18px;background:#faf6f1;align-self:start;margin:0}
+  .prow .r1{grid-area:r1;gap:5px}
+  .prow .r1 b{font-size:16px;font-weight:800}
+  .prow .r2{grid-area:r2;color:var(--sub);margin:0}
+  .prow .cnt{grid-area:cnt;margin:0;font-size:20px;font-weight:900;letter-spacing:-.5px;text-align:right;align-self:start}
+  .prow .segs{grid-area:segs;margin-top:10px}
+  .segs i{background:#f2ede8;height:7px}
+  .prow .segs i.on,.prow .segs.done i.on{background:var(--pc)}
+  .prow .tag,.prow .tag.t,.prow .tag.soft{background:#f6f1ec;color:#8a7a6e;border:0}
+  .prow .tag.rally{background:var(--orange-soft);color:#d94c1d}
+  .prow .tag.rally.hot{background:var(--orange);color:#fff}
+  .prow .tag.mine{background:var(--orange);color:#fff}
+  .fitem .av,.hi .av{background:#faf6f1;border-radius:14px;padding:4px}
+  .fitem .av{width:44px;height:44px}
+  .hi .av{width:44px;height:44px}
+  /* 내 기록 상단 카드 */
+  .pcard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;min-height:0;padding:22px 24px;background:#ffede1;border-radius:22px;overflow:hidden}
+  .pcard .av{position:static;grid-column:2;grid-row:1 / span 3;width:96px;height:96px;transform:rotate(-8deg)}
+  .pcard h1{font-size:26px;font-weight:900;letter-spacing:-1px;margin:4px 0}
+  .pcard p{max-width:none}
+  .pcard .tag{justify-self:start;background:#fff;color:#d96538}
+  .pcard .link{justify-self:start;color:#a46f53}
+  .tiles .av{width:36px;height:36px}
+  /* 캐릭터 고르기 */
+  .pick .pv{background:#fff0e4;border-radius:20px;margin-bottom:12px;padding:14px 0}
+  .pick .shapes button{background:#faf6f1}
+  .pick .shapes button[aria-pressed="true"]{border-color:var(--orange)}
+  .pick .cols button[aria-pressed="true"]{border-color:var(--ink)}
+  /* 레벨 업 */
+  .overlay{background:#fff9f4}
+  .overlay .av{width:180px;height:180px}
+  .overlay h2{color:var(--ink)}
+  @media (max-width:820px){ .stats{grid-template-columns:1fr 1fr} .prow{grid-template-columns:56px minmax(0,1fr) auto} .prow .av{width:56px;height:56px;padding:5px} }
 </style>
 </head>
 <body>
@@ -582,7 +634,7 @@ function render(){
 function levelOverlay(){
   var l = ui.levelUp, lv = LEVELS[l], me = S && S.me;
   var line = l === 1 ? '첫 번째 툭, 축하해요. 시작이 제일 어려운 법이에요.' : '누적 ' + lv.at + '개를 넘었어요. 꾸준함이 쌓이고 있어요.';
-  return '<div class="overlay" style="background:' + colorOf(me) + '"><div class="box">' + avatar(avOf(me), 'happy', tintOf(me)) + '<h2>' + esc(lv.n) + '</h2><p>' + line + '</p>' +
+  return '<div class="overlay"><div class="box">' + avatar(avOf(me), 'happy') + '<h2>' + esc(lv.n) + '</h2><p>' + line + '</p>' +
     '<button class="btn" data-act="levelok">확인</button></div></div>';
 }
 function syncAuto(){
@@ -625,7 +677,7 @@ function goalChips(g, act, list){ var h = '<div class="chips goal">'; (list || [
 
 /* ───────── 화면: 홈 ───────── */
 /* ───────── 화면 틀 (사이드 메뉴 + 모바일 하단 탭) ───────── */
-var NAV = [['', '대시보드', '▦', '홈'], ['cert', '발행 인증', '⊞', '인증'], ['feed', '함께하는 피드', '♡', '피드'], ['reward', '보증금·리워드', '◈', '리워드'], ['settings', '내 목표 설정', '⚙', '설정']];
+var NAV = [['', '대시보드', '▦', '홈'], ['cert', '발행 인증', '⊞', '인증'], ['feed', '함께하는 피드', '♡', '피드'], ['reward', '리워드·보증금', '◈', '리워드'], ['settings', '내 목표 설정', '⚙', '설정']];
 function navKey(){
   if (view.name === 'home') return '';
   return NAV.some(function(n){ return n[0] === view.name; }) ? view.name : null;
@@ -743,28 +795,57 @@ function feedView(c){
 }
 
 /* 보증금 · 리워드 */
+function rewardInfo(c){
+  var me = S.me, mp = myPerson(); if (!me || !mp) return null;
+  var got = 0, paid = 0;
+  S.mine.forEach(function(l){ got += l.reward; if (l.paid) paid += l.reward; });
+  var w = c.phase === 'during' ? c.cur : (c.phase === 'after' ? c.weeks : 0), est = null;
+  if (w && !S.settled.some(function(x){ return x.week === w; })){
+    var grp = !!c.se.group_rewards, rows = weekRows(c, w).filter(function(r){ return !grp || r.p.goal === mp.goal; });
+    var pool = rows.reduce(function(a, r){ return a + r.deduction; }, 0), ach = rows.filter(function(r){ return r.ok; }).length;
+    var mine = rows.filter(function(r){ return r.p.id === me.id; })[0];
+    est = { week:w, done:!!(mine && mine.ok), now: mine && mine.ok && ach ? Math.floor(pool / ach) : 0,
+            ifDone: mine && !mine.ok ? Math.floor((pool - mine.deduction) / (ach + 1)) : 0, closed: c.t >= c.s + w * 7 };
+  }
+  return { got:got, paid:paid, est:est, week:w };
+}
 function rewardView(c){
   var me = S.me, mp = myPerson(), dep = c.se.weekly_deposit, grp = !!c.se.group_rewards;
-  var h = fhead('GAME / REWARDS', '보증금과 리워드 🏆', '꾸준함을 게임처럼! 목표 달성을 통해 보증금을 지켜요.');
-  h += '<div class="dhero"><div class="dhero-in"><small>' + c.weeks + '-WEEK DEPOSIT</small><h2>총 보증금 <em>' + won(dep * c.weeks) + '</em><br>주당 ' + won(dep) + '</h2><p>미발행분만 차감 · 잔여 보증금은 시즌 종료 후 반환</p></div><div class="dhero-art emoji">🏆</div></div>';
-  if (me && me.enrolled && mp){
-    var mm = myMoney(c);
-    h += '<div class="section-head"><h3>나의 보증금 계산기</h3></div><div class="panel"><p class="muted">주간 발행 목표 <b>' + mp.goal + '</b>회 기준 · 미발행 1개당 <b>' + won(c.per(mp.goal)) + '</b> 차감</p>' +
-      '<div class="reward-calc"><div class="rewardblock"><span class="muted">' + (mm.pending ? '예상 잔여 보증금' : '잔여 보증금') + '</span><b class="num">' + won(mm.remain) + '</b></div>' +
-      '<div class="rewardblock"><span class="muted">현재까지 차감</span><b class="num">' + won(mm.ded) + '</b></div></div></div>' + minePanel(c);
+  var h = fhead('GAME / REWARDS', '리워드와 보증금 🏆', '꾸준함을 게임처럼! 목표를 채우면 보증금을 지키고 리워드도 받아요.');
+  h += '<div class="dhero"><div class="dhero-in"><small>' + c.weeks + '-WEEK REWARD</small><h2>목표를 채우면<br><em>리워드</em>가 쌓여요</h2><p>총 보증금 ' + won(dep * c.weeks) + ' · 주당 ' + won(dep) + ' · 미발행분만 차감돼요</p></div><div class="dhero-art emoji">🏆</div></div>';
+
+  /* 1) 리워드 */
+  h += '<div class="section-head"><h3>나의 리워드</h3></div>';
+  var R = me && me.enrolled && mp ? rewardInfo(c) : null;
+  if (R){
+    var e = R.est, estBox;
+    if (!e) estBox = '<div class="rewardblock"><span class="muted">' + (c.phase === 'before' ? '시즌 시작 전' : '이번 주 예상 리워드') + '</span><b class="num">' + (c.phase === 'before' ? '—' : '확정 완료') + '</b><p class="rnote">' + (c.phase === 'before' ? mdK(c.se.starts_on) + '부터 쌓이기 시작해요.' : '이번 주는 정산이 확정됐어요.') + '</p></div>';
+    else if (e.done) estBox = '<div class="rewardblock"><span class="muted">' + e.week + '주차 예상 리워드</span><b class="num">' + (e.now ? '약 ' + won(e.now) : '0원') + '</b><p class="rnote">' + (e.now ? '목표를 채웠어요. 지금 마감한다면 이 금액이에요.' : '같은 그룹에서 아직 차감된 금액이 없어요.') + '</p></div>';
+    else estBox = '<div class="rewardblock"><span class="muted">' + e.week + '주차 예상 리워드</span><b class="num">아직 목표 전</b><p class="rnote">' + (e.ifDone ? '목표를 채우면 약 <b>' + won(e.ifDone) + '</b>을 기대할 수 있어요.' : '목표를 채우면 리워드 대상이 돼요.') + '</p></div>';
+    h += '<div class="panel"><div class="reward-calc"><div class="rewardblock"><span class="muted">받은 리워드 (확정)</span><b class="num">' + won(R.got) + '</b><p class="rnote">' +
+      (R.got ? '송금 완료 ' + won(R.paid) + ' · 매주 정산 후 따로 송금돼요.' : '한 주가 끝나고 정산이 확정되면 여기에 쌓여요.') + '</p></div>' + estBox + '</div>' +
+      (e ? '<p class="reward-note">' + (e.closed ? '주가 끝나 정산을 기다리고 있어요. 운영자가 확정하면 금액이 정해져요.' : '리워드는 주가 끝나야 확정돼요. 지금 금액은 "지금 마감한다면"을 가정한 예상치이고, 다른 분들의 인증에 따라 달라질 수 있어요.') + '</p>' : '') + '</div>';
   } else if (me){
-    h += '<div class="section-head"><h3>나의 보증금</h3></div><div class="panel"><p class="hint" style="margin:0">참가 설정을 마치면 내 차감액과 환급 예정액이 여기에 나타나요.</p><button class="btn ghost sm" data-act="nav" data-go="settings">목표 정하러 가기</button></div>';
+    h += '<div class="panel"><p class="hint" style="margin:0">참가 설정을 마치면 내 리워드가 여기에 나타나요.</p><button class="btn ghost sm" data-act="nav" data-go="settings">목표 정하러 가기</button></div>';
   } else {
-    h += '<div class="section-head"><h3>나의 보증금</h3></div>' + needLogin('로그인하면 내 차감액과 환급 예정액을 볼 수 있어요.');
+    h += needLogin('로그인하면 내 리워드와 예상 금액을 볼 수 있어요.');
   }
-  var w = c.cur, started = c.t >= c.s + (w - 1) * 7, rows = weekRows(c, w), fin = S.settled.filter(function(x){ return x.week === w; })[0];
+  var w = c.phase === 'before' ? 0 : c.cur, started = w && c.t >= c.s + (w - 1) * 7, rows = w ? weekRows(c, w) : [], fin = S.settled.filter(function(x){ return x.week === w; })[0];
   h += '<div class="section-head"><h3>리워드는 어떻게 나눠요?</h3></div><div class="panel"><p style="line-height:1.9;font-size:13px">' +
     (grp ? '주 1회·3회·5회 <b>그룹별</b>로 상금 풀을 따로 만들어요. 같은 그룹에서 미달성으로 쌓인 차감액을, 그 주 <b>100% 달성한 같은 그룹 참가자</b>가 똑같이 나눠 가져요.' :
       '주간 목표를 <b>100% 달성한 참가자</b>들이 그 주에 쌓인 차감액을 <b>1/N</b>로 나눠 가져요.') +
     ' 달성자가 없는 그룹의 상금과 1원 단위 자투리는 운영비로 쓰여요.</p>' +
     (grp && started && rows.length ? '<p class="label">' + w + '주차 그룹별 상금 · ' + (fin ? '확정' : '지금 마감한다면') + '</p>' + groupTable(fin && fin.groups && fin.groups.length ? fin.groups : groupStats(rows)) : '') +
     '<button class="secondary" data-act="guide">서비스 가이드에서 자세히 보기 →</button></div>';
-  if (me && me.enrolled) h += rejoinPanel(c);
+
+  /* 2) 보증금 */
+  if (me && me.enrolled && mp){
+    var mm = myMoney(c);
+    h += '<div class="section-head"><h3>나의 보증금</h3></div><div class="panel"><p class="muted">주간 발행 목표 <b>' + mp.goal + '</b>회 기준 · 미발행 1개당 <b>' + won(c.per(mp.goal)) + '</b> 차감</p>' +
+      '<div class="reward-calc"><div class="rewardblock"><span class="muted">' + (mm.pending ? '예상 잔여 보증금' : '잔여 보증금') + '</span><b class="num">' + won(mm.remain) + '</b></div>' +
+      '<div class="rewardblock"><span class="muted">현재까지 차감</span><b class="num">' + won(mm.ded) + '</b></div></div></div>' + minePanel(c);
+    h += rejoinPanel(c);
+  }
   return h;
 }
 
@@ -780,7 +861,7 @@ function settingsView(c){
       (c.phase === 'before' ? '<button class="btn ghost sm" data-act="e-edit">참가 설정 수정</button><p class="hint">시즌이 시작되기 전까지 바꿀 수 있어요.</p>' :
         '<p class="hint">시즌이 시작된 뒤에는 목표를 바꿀 수 없어요. 변경이 필요하면 운영자에게 알려 주세요.</p>') + '</div>';
   } else h += enrollPanel(c);
-  h += '<div class="panel"><h2>내 계정</h2><div class="alist"><button class="btn ghost sm" data-act="profile" data-id="' + esc(me.id) + '">내 기록 · 캐릭터 · 성과 리포트</button>' +
+  h += '<div class="panel"><h2>내 계정</h2><div class="alist"><button class="btn ghost sm" data-act="profile" data-id="' + esc(me.id) + '">내 기록 · 캐릭터 · 계정 소개</button>' +
     '<button class="btn ghost sm" data-act="guide">서비스 가이드</button>' + (me.is_admin ? '<button class="btn ghost sm" data-act="go-admin">운영자 화면</button>' : '') +
     '<button class="btn ghost sm" data-act="logout">로그아웃</button></div></div>';
   return h;
@@ -936,12 +1017,12 @@ function board(c){
     var rally = p.rally ? '<span class="tag rally' + (p.rally >= 4 ? ' hot' : '') + '">랠리 ' + p.rally + '</span>' : '';
     if (!fin && w === c.cur && c.phase === 'during' && r.ok) rally += '<span class="tag soft">랠리 ' + (p.rally + 1) + ' 예정</span>';
     var mood = !started ? 'neutral' : (r.ok ? 'happy' : (r.cc ? 'neutral' : 'sleepy'));
-    return '<button class="prow' + (mine ? ' me' : '') + '" style="background:' + colorOf(p) + '" data-act="profile" data-id="' + esc(p.id) + '">' +
+    return '<button class="prow' + (mine ? ' me' : '') + '" style="--pc:' + colorOf(p) + '" data-act="profile" data-id="' + esc(p.id) + '">' +
       '<div class="r1"><b>' + esc(p.name) + '</b>' + (mine ? '<span class="tag mine">나</span>' : '') +
         (lv >= 3 ? '<span class="tag t">' + LEVELS[lv].n + '</span>' : '') + rally + '</div>' +
       '<div class="r2">' + esc(typeLabels(p.types)) + (r.other ? ' · 기타 발행 +' + r.other : '') + '</div>' +
       '<span class="cnt num">' + r.cc + '/' + p.goal + (r.ok ? ' ✓' : '') + '</span>' +
-      '<div class="segs' + (r.ok ? ' done' : '') + '">' + segs + '</div>' + avatar(avOf(p), mood, tintOf(p)) + '</button>';
+      '<div class="segs' + (r.ok ? ' done' : '') + '">' + segs + '</div>' + avatar(avOf(p), mood) + '</button>';
   }).join('') + '</div>';
   return h;
 }
@@ -966,8 +1047,8 @@ function profileView(){
   var posts = p.posts.filter(function(x){ return ui.fSeason === 'all' || String(x.season) === String(ui.fSeason); });
   posts.forEach(function(x){ counts[x.type] = (counts[x.type] || 0) + 1; });
   var shown = posts.filter(function(x){ return !ui.fType || x.type === ui.fType; });
-  var h = back + '<div class="pcard" style="background:' + colorOf(p) + '"><span class="tag">' + LEVELS[lv].n + '</span><h1>' + esc(p.name) + '</h1>' +
-    (mine ? '<button class="link" data-act="av-edit">캐릭터 바꾸기</button>' : '') + avatar(avOf(p), p.rally ? 'happy' : 'neutral', tintOf(p)) + '</div>';
+  var h = back + '<div class="pcard"><span class="tag">' + LEVELS[lv].n + '</span><h1>' + esc(p.name) + '</h1>' +
+    (mine ? '<button class="link" data-act="av-edit">캐릭터 바꾸기</button>' : '<span></span>') + avatar(avOf(p), p.rally ? 'happy' : 'neutral') + '</div>';
   var base = LEVELS[lv].at, pctLv = next ? Math.round((p.total - base) / (next.at - base) * 100) : 100;
   h += '<div class="stats"><div class="stat sp"><small>누적 발행</small><b class="num">' + p.total + '개</b></div>' +
     '<div class="stat sp"><small>' + (next ? '다음 레벨 ' + next.n + '까지' : '레벨') + '</small><b class="num">' + (next ? (next.at - p.total) + '개' : '최고 레벨') + '</b>' +
@@ -985,7 +1066,6 @@ function profileView(){
     (p.target ? '<p class="hint" style="margin-top:6px"><b>타겟</b> · ' + esc(p.target) + '</p>' : '') +
     (p.value ? '<p class="hint" style="margin-top:4px"><b>가치</b> · ' + esc(p.value) + '</p>' : '') +
     (!hasInfo ? '<p class="hint" style="margin-top:0">한 줄 소개, 타겟, 가치를 적어 둘 수 있어요. (선택)</p>' : '') + '</div>';
-  h += reportPanel(mine);
   if (mine && ui.avEdit) h += '<div class="panel"><h2>내 캐릭터<button class="link" data-act="av-cancel">취소</button></h2>' + picker() + '<button class="btn" data-act="av-save">이 캐릭터로 저장</button></div>';
   h += '<div class="panel"><h2>주간 달성 기록</h2>' + (p.seasons.length ? p.seasons.map(function(s){
     return '<div class="strip"><b>' + s.number + '기</b><span class="tiles">' + s.weeks.map(function(w){
@@ -1010,56 +1090,6 @@ function profileView(){
   return h + '</div>';
 }
 
-/* ───────── 성과 리포트 (본인과 운영자만) ───────── */
-var MEDIA_LABEL = { REELS:'릴스', CAROUSEL_ALBUM:'여러 장', IMAGE:'사진', VIDEO:'영상' };
-function signed(n){ return (n > 0 ? '+' : '') + Number(n).toLocaleString('ko-KR'); }
-function reportPanel(mine){
-  var R = ui.rep; if (!R) return '';
-  var h = '<div class="panel"><h2>성과 리포트<small>' + (mine ? '나와 운영자만 볼 수 있어요' : '운영자 보기') + '</small></h2>';
-  if (!R.username || (mine && ui.igEdit)){
-    if (!mine) return h + '<p class="hint" style="margin-top:0">아직 인스타그램 아이디를 등록하지 않았어요.</p></div>';
-    return h + '<p class="hint" style="margin-top:0">인스타그램 아이디만 적으면 팔로워 변화와 게시물 반응을 모아 드려요. 로그인이나 권한 허용은 필요 없어요.</p>' +
-      '<input class="field" id="igname" data-keep placeholder="인스타그램 아이디" autocapitalize="off" autocomplete="off" style="margin-top:10px" value="' + esc(R.username || '') + '">' +
-      '<button class="btn" data-act="ig-save"' + (busy ? ' disabled' : '') + '>' + (R.username ? '아이디 바꾸기' : '아이디 등록하기') + '</button>' +
-      (R.username ? '<button class="link" data-act="ig-cancel" style="display:block;margin:6px auto 0">취소</button>' : '') +
-      '<p class="hint">프로페셔널(비즈니스·크리에이터) 계정만 조회돼요. 인스타그램 앱 설정에서 무료로 바꿀 수 있어요.</p></div>';
-  }
-  var f = R.followers || [], media = R.media || [], now = f.length ? f[f.length - 1] : null, first = f[0] || null, t = dnum(S.today), base = null;
-  f.forEach(function(x){ if (dnum(x.day) <= t - 28) base = x; });
-  function react(m){ return (m.likes || 0) + (m.comments || 0); }
-  var recent = media.slice(0, 10), avg = recent.length ? Math.round(recent.reduce(function(a, m){ return a + react(m); }, 0) / recent.length) : null;
-  h += '<p class="hint" style="margin-top:0">인스타그램 @' + esc(R.username) + '</p><div class="stats" style="margin:10px 0 0">' +
-    '<div class="stat sp"><small>팔로워</small><b class="num">' + (now ? Number(now.n).toLocaleString('ko-KR') + '명' : '—') + '</b></div>' +
-    '<div class="stat sp"><small>4주 전 대비</small><b class="num">' + (base && now ? signed(now.n - base.n) : '—') + '</b>' +
-      (base ? '' : '<small>' + (first ? md(dstr(dnum(first.day) + 28)) + '부터 비교돼요' : '수집 전이에요') + '</small>') + '</div>' +
-    '<div class="stat sp"><small>수집 시작 이후' + (first ? ' (' + md(first.day) + '~)' : '') + '</small><b class="num">' + (first && now ? signed(now.n - first.n) : '—') + '</b></div>' +
-    '<div class="stat sp"><small>최근 게시물 평균 반응</small><b class="num">' + (avg == null ? '—' : avg.toLocaleString('ko-KR')) + '</b><small>좋아요 + 댓글</small></div></div>';
-  if (media.length >= 3){
-    var byType = {}, byDay = {}, days = ['일','월','화','수','목','금','토'], top = media.slice().sort(function(a, b){ return react(b) - react(a); })[0];
-    media.forEach(function(m){
-      var k = MEDIA_LABEL[m.type] || '기타'; (byType[k] = byType[k] || []).push(react(m));
-      if (m.posted_at){ var d = days[new Date(new Date(m.posted_at).getTime() + 9 * 3600e3).getUTCDay()]; (byDay[d] = byDay[d] || []).push(react(m)); }
-    });
-    function mean(a){ return Math.round(a.reduce(function(x, y){ return x + y; }, 0) / a.length); }
-    var types = Object.keys(byType).map(function(k){ return { k:k, v:mean(byType[k]), n:byType[k].length }; }).sort(function(a, b){ return b.v - a.v; });
-    var dd = Object.keys(byDay).filter(function(k){ return byDay[k].length >= 2; }).map(function(k){ return { k:k, v:mean(byDay[k]) }; }).sort(function(a, b){ return b.v - a.v; });
-    h += '<p class="label">반응이 좋았던 것 <span style="font-weight:400">(최근 ' + media.length + '개 기준)</span></p><div class="guide">' +
-      '<p style="margin-top:0"><b>유형</b> · ' + types.map(function(x){ return x.k + ' 평균 ' + x.v.toLocaleString('ko-KR') + ' (' + x.n + '개)'; }).join(' / ') + '</p>' +
-      (dd.length >= 2 ? '<p><b>요일</b> · ' + dd[0].k + '요일에 올린 글의 평균 반응이 가장 높았어요 (' + dd[0].v.toLocaleString('ko-KR') + ')</p>' : '') +
-      (top && safeUrl(top.permalink) ? '<p><b>가장 반응이 컸던 글</b> · <a href="' + esc(top.permalink) + '" target="_blank" rel="noopener noreferrer">' + md(String(top.posted_at).slice(0, 10)) + ' ' + (MEDIA_LABEL[top.type] || '') + ' ↗</a> (좋아요 ' + (top.likes || 0) + ' · 댓글 ' + (top.comments || 0) + ')</p>' : '') + '</div>';
-  }
-  if (media.length){
-    var hasViews = media.some(function(m){ return m.views != null; });
-    h += '<p class="label">최근 게시물</p><table><tr><th>날짜</th><th>유형</th><th>좋아요</th><th>댓글</th>' + (hasViews ? '<th>조회</th>' : '') + '</tr>' + media.slice(0, 8).map(function(m){
-      var u = safeUrl(m.permalink), d = m.posted_at ? md(new Date(new Date(m.posted_at).getTime() + 9 * 3600e3).toISOString().slice(0, 10)) : '';
-      return '<tr><td>' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + d + ' ↗</a>' : d) + '</td><td>' + (MEDIA_LABEL[m.type] || '기타') + '</td><td class="num">' +
-        (m.likes == null ? '—' : m.likes.toLocaleString('ko-KR')) + '</td><td class="num">' + (m.comments == null ? '—' : m.comments.toLocaleString('ko-KR')) + '</td>' +
-        (hasViews ? '<td class="num">' + (m.views == null ? '—' : m.views.toLocaleString('ko-KR')) + '</td>' : '') + '</tr>'; }).join('') + '</table>';
-  } else h += '<p class="hint">아직 수집된 게시물이 없어요.</p>';
-  h += '<p class="hint">' + (R.updated ? '마지막 수집 ' + md(new Date(new Date(R.updated).getTime() + 9 * 3600e3).toISOString().slice(0, 10)) + ' · ' : '') + '공개된 수치만 모아요. 저장·공유 수는 포함되지 않아요.</p>' +
-    (mine ? '<button class="link" data-act="ig-edit">아이디 바꾸기</button> <button class="link" data-act="ig-clear" data-confirm="한 번 더 누르면 수집한 기록이 지워져요">등록 해제</button>' : '');
-  return h + '</div>';
-}
 async function fn(path, body){
   var r, j;
   try { r = await fetch(CFG.url + '/functions/v1/social/' + path, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify(body) }); j = await r.json(); }
@@ -1087,7 +1117,7 @@ function guideView(){
         '<p>주 1회 그룹은 한 번 놓칠 때 ' + won(dep) + ', 5회 그룹은 한 번 놓칠 때 ' + won(dep / 5) + '이 차감되니, 그룹마다 상금 크기가 달라요.</p>' :
         '<p><b>리워드</b> · 상금 풀을 그 주 달성자 수로 똑같이 나눠요. 1원 미만은 버리고, 달성자가 없는 주의 상금 풀과 자투리는 운영비로 쓰여요. 리워드는 매주 계좌로 송금돼요.</p>') +
       '<p><b>환급</b> · ' + won(dep * weeks) + '에서 ' + weeks + '주 차감 합계를 뺀 금액을 시즌이 끝난 뒤 한 번에 돌려드려요.</p>' +
-      '<p>내 차감액과 환급 예정액은 "보증금·리워드" 메뉴에서 볼 수 있어요. 다른 사람의 금액은 보이지 않아요.</p>') +
+      '<p>내 차감액과 환급 예정액은 "리워드·보증금" 메뉴에서 볼 수 있어요. 다른 사람의 금액은 보이지 않아요.</p>') +
     sec('level', '레벨 기준', '<p>레벨은 <b>누적 발행 수</b>로 올라요. 목표 유형이 아닌 발행도 모두 세요.</p><table><tr><th>레벨</th><th>기준</th></tr>' + lv + '</table>') +
     sec('rally', '랠리 기준', '<p>랠리는 <b>연속으로 목표를 달성한 주 수</b>예요. 정산이 확정된 주만 세고, 달성하지 못한 주가 나오면 0으로 돌아가요.</p>' +
       '<p>다음 시즌에 이어서 참가하면 랠리도 이어지고, 시즌을 건너뛰면 0으로 돌아가요. 가장 길었던 기록은 "최고 랠리"로 남아요.</p>') +
@@ -1215,8 +1245,6 @@ async function load(){
     if (ui.backToMine){ ui.backToMine = false; if (S.me){ view = { name:'profile', id:S.me.id }; ui.fSeason = 'all'; } }
     if (view.name === 'profile'){
       ui.prof = await rpc('get_profile', { p_participant: view.id });
-      ui.rep = null;
-      if (LIVE && token && S.me && (S.me.id === view.id || S.me.is_admin)){ try { ui.rep = await rpc('report', { p_token: token, p_participant: view.id }); } catch(e){} }
     }
     if (view.name === 'admin'){ ui.AD = await rpc('admin_data', { p_token: token, p_season_id: ui.aSeason }); try { ui.social = await rpc('my_social', { p_token: token }); } catch(e){ ui.social = []; } }
   } catch(e){
@@ -1312,16 +1340,6 @@ document.addEventListener('click', function(ev){
     location.href = IG_LOGIN + encodeURIComponent(st);
   });
   else if (a === 'soc-off') run(async function(){ await rpc('disconnect_social', { p_token:token, p_platform:b.dataset.p }); toast('연결을 해제했어요.'); });
-
-  /* 성과 리포트 */
-  else if (a === 'ig-edit'){ ui.igEdit = true; render(); }
-  else if (a === 'ig-cancel'){ ui.igEdit = false; render(); }
-  else if (a === 'ig-save') run(async function(){
-    var n = val('igname').replace(/^@/, ''); if (!n) throw new Error('인스타그램 아이디를 적어 주세요.');
-    var r = await fn('track', { token:token, username:n }); ui.igEdit = false;
-    toast('@' + r.username + ' 등록 완료. 팔로워 ' + Number(r.followers).toLocaleString('ko-KR') + '명, 게시물 ' + r.media + '개를 불러왔어요.');
-  });
-  else if (a === 'ig-clear') run(async function(){ await rpc('clear_ig', { p_token:token }); toast('등록을 해제했어요.'); });
 
   /* 계정 소개 */
   else if (a === 'info-edit'){ ui.infoEdit = true; render(); }
